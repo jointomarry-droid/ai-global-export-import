@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  passwordHash  String?
+  role          String   @default("buyer") // buyer | supplier | admin
+  company       String?
+  country       String?
+  avatar        String?
+  verified      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  savedProducts String   @default("[]") // JSON array of product ids
+  savedSuppliers String  @default("[]") // JSON array of supplier ids
+  inquiries     Inquiry[]
+  rfqs          Rfq[]
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String?
+  subject   String
+  message   String
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id            String         @id @default(cuid())
+  name          String         @unique
+  slug          String         @unique
+  icon          String?
+  description   String?
+  products      Product[]
+  buyingRequests BuyingRequest[]
+  rfqs          Rfq[]
+}
+
+model Country {
+  id           String   @id @default(cuid())
+  name         String
+  code         String   @unique
+  flag         String?
+  region       String?
+  population   String?
+  currency     String?
+  description  String?
+  products     Product[]
+  suppliers    Supplier[]
+  rfqs         Rfq[]
+  buyingRequests BuyingRequest[]
+}
+
+model Incoterm {
+  id          String @id @default(cuid())
+  code        String @unique
+  name        String
+  category    String
+  description String
+  risk        String
+  cost        String
+  transport   String
+}
+
+model Supplier {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  type           String   // supplier | manufacturer | distributor | wholesaler | trader
+  countryId      String
+  country        Country  @relation(fields: [countryId], references: [id])
+  verified       Boolean  @default(false)
+  rating         Float    @default(0)
+  reviewCount    Int      @default(0)
+  established    Int?
+  employees      String?
+  logo           String?
+  banner         String?
+  website        String?
+  email          String?
+  phone          String?
+  description    String
+  specialties    String   @default("[]") // JSON array
+  certifications String   @default("[]") // JSON array
+  mainProducts   String   @default("[]") // JSON array
+  minOrder       String?
+  responseTime   String?
+  location       String?
+  products       Product[]
+  quotes         Quote[]
+  createdAt      DateTime @default(now())
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  title          String
+  slug           String   @unique
+  description    String
+  categoryId     String
+  category       Category @relation(fields: [categoryId], references: [id])
+  supplierId     String
+  supplier       Supplier @relation(fields: [supplierId], references: [id])
+  countryId      String
+  country        Country  @relation(fields: [countryId], references: [id])
+  priceMin       Float
+  priceMax       Float
+  currency       String   @default("USD")
+  unit           String   @default("piece")
+  moq            Int
+  stock          Int?
+  tags           String   @default("[]") // JSON array
+  certifications String   @default("[]") // JSON array
+  images         String   @default("[]") // JSON array
+  keywords       String   @default("")
+  rating         Float    @default(0)
+  featured       Boolean  @default(false)
+  inStock        Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Rfq {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  title       String
+  slug        String   @unique
+  description String
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  countryId   String
+  country     Country  @relation(fields: [countryId], references: [id])
+  quantity    Int?
+  targetPrice String?
+  currency    String   @default("USD")
+  deadline    String?
+  requirements String  @default("")
+  contactEmail String
+  company     String?
+  status      String   @default("open") // open | closed | awarded
+  quotes      Quote[]
+  createdAt   DateTime @default(now())
+}
+
+model Quote {
+  id         String   @id @default(cuid())
+  rfqId      String
+  rfq        Rfq      @relation(fields: [rfqId], references: [id])
+  supplierId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  price      Float
+  currency   String   @default("USD")
+  delivery   String?
+  terms      String?
+  note       String?
+  status     String   @default("submitted")
+  createdAt  DateTime @default(now())
+}
+
+model BuyingRequest {
+  id          String   @id @default(cuid())
+  title       String
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  countryId   String
+  country     Country  @relation(fields: [countryId], references: [id])
+  quantity    String?
+  description String
+  status      String   @default("open")
+  createdAt   DateTime @default(now())
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String
+  category    String
+  author      String
+  tags        String   @default("[]")
+  cover       String?
+  readingTime Int      @default(5)
+  publishedAt DateTime @default(now())
+}
