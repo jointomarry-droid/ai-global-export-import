@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ShieldCheck, MapPin, Star, BadgeCheck, Globe, Clock, Factory, Users, Boxes } from "lucide-react";

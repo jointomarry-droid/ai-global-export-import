@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { prisma } from "@/lib/prisma";
 import { buildMetadata, faqSchema, renderJsonLd } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/ui";
